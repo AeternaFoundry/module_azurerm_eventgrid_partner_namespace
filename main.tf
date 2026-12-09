@@ -17,5 +17,15 @@ resource "azurerm_eventgrid_partner_namespace" "eventgrid_partner_namespaces" {
       ip_mask = inbound_ip_rule.value.ip_mask
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
