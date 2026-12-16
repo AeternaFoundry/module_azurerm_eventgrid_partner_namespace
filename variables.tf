@@ -92,10 +92,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.eventgrid_partner_namespaces : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventgrid_partner_namespaces : (
         v.inbound_ip_rule == null || alltrue([for item in v.inbound_ip_rule : (item.action == null || (contains(["Allow"], item.action)))])
       )
     ])
-    error_message = "must be one of: Allow"
+    error_message = "must be one of: \"Allow\""
   }
   validation {
     condition = alltrue([
@@ -103,7 +111,7 @@ EOT
         v.partner_topic_routing_mode == null || (contains(["ChannelNameHeader", "SourceEventAttribute"], v.partner_topic_routing_mode))
       )
     ])
-    error_message = "must be one of: ChannelNameHeader, SourceEventAttribute"
+    error_message = "must be one of: \"ChannelNameHeader\", \"SourceEventAttribute\""
   }
   validation {
     condition = alltrue([
@@ -111,7 +119,7 @@ EOT
         v.public_network_access == null || (contains(["Disabled", "Enabled"], v.public_network_access))
       )
     ])
-    error_message = "must be one of: Disabled, Enabled"
+    error_message = "must be one of: \"Disabled\", \"Enabled\""
   }
   validation {
     condition = alltrue([
@@ -121,6 +129,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
